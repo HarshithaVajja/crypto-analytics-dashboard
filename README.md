@@ -1,4 +1,4 @@
-# Real-Time Crypto Market Analytics
+# Automated Crypto Market Analytics
 
 **Live dashboard:** [Open the live Data Studio dashboard](https://datastudio.google.com/reporting/1998f382-15bc-432e-9244-995a9c4aa39e)
 
