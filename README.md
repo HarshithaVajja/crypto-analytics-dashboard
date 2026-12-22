@@ -2,9 +2,9 @@
 
 **Live dashboard:** [Open the live Data Studio dashboard](https://datastudio.google.com/reporting/1998f382-15bc-432e-9244-995a9c4aa39e)
 
-The data refreshes every 15 minutes. A scheduled job starts a GitHub Actions workflow, which collects prices from the CoinGecko API and saves them in a Supabase PostgreSQL database. The dashboard reads from that database.
+The data refreshes automatically a few times a day. GitHub Actions runs a scheduled workflow, which collects prices from the CoinGecko API and saves them in a Supabase PostgreSQL database. The dashboard reads from that database.
 
-An end-to-end analytics project. Live cryptocurrency market data is collected every 15 minutes by an automated job and stored in a cloud PostgreSQL database. It is shaped with SQL window-function views, shown in a Power BI report with custom DAX measures, and published as a live public dashboard in Data Studio.
+An end-to-end analytics project. Live cryptocurrency market data is collected several times a day by an automated job and stored in a cloud PostgreSQL database. It is shaped with SQL window-function views, shown in a Power BI report with custom DAX measures, and published as a live public dashboard in Data Studio.
 
 ## Architecture
 
@@ -24,7 +24,7 @@ Supabase PostgreSQL (cloud database)
         +--> Data Studio dashboard (public live link)
 ```
 
-A free scheduler (cron-job.org) triggers the GitHub Actions workflow every 15 minutes. The workflow also has its own GitHub schedule as a backup.
+The workflow runs on GitHub's own schedule, with no outside scheduler. It is set to every 15 minutes, but GitHub often delays or skips scheduled runs, so in practice it collects a few times a day.
 
 ## Tech stack
 
@@ -32,7 +32,7 @@ A free scheduler (cron-job.org) triggers the GitHub Actions workflow every 15 mi
 |---|---|
 | Data source | CoinGecko public API |
 | Collection | Python (requests, psycopg2) |
-| Automation | GitHub Actions + cron-job.org trigger |
+| Automation | GitHub Actions (built-in schedule) |
 | Database | PostgreSQL on Supabase |
 | Modelling | SQL views (window functions) |
 | Reporting | Power BI (DAX) and Data Studio |
@@ -42,7 +42,7 @@ A free scheduler (cron-job.org) triggers the GitHub Actions workflow every 15 mi
 1. `fetch_crypto.py` calls the CoinGecko API and gets the top 50 coins by market cap. If the API says "too many requests" (HTTP 429), it waits and tries again.
 2. Each run saves one new row per coin in the `price_snapshots` table: price, market cap, 24-hour volume, 24-hour price change and the time it was captured. Coin names are kept in the `coins` table.
 3. A GitHub Actions workflow (`.github/workflows/collect.yml`) runs the script with `--once`. Database login details are stored as GitHub Secrets and are never in the code.
-4. The database now grows by about 50 rows every 15 minutes, with no laptop involved.
+4. The database now grows by about 50 rows on every run, with no laptop involved.
 
 ## SQL layer
 
@@ -86,7 +86,7 @@ The [live dashboard](https://datastudio.google.com/reporting/1998f382-15bc-432e-
 - **Price trend:** pick a coin from the drop-down to see its price line and average price.
 - **Top movers:** bar chart of the coins with the biggest 24-hour price change.
 
-It reads from the same Supabase database and refreshes every 15 minutes.
+It reads from the same Supabase database and shows the newest collected prices.
 
 ## Run it yourself
 
