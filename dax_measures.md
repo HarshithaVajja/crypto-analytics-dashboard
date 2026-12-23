@@ -1,6 +1,6 @@
 # DAX Measures
 
-All measures live in the `price_snapshots` table of the Power BI model. The data comes from a Supabase (PostgreSQL) database that is refreshed every 15 minutes by a GitHub Actions job.
+All measures live in the `price_snapshots` table of the Power BI model. The data comes from a Supabase (PostgreSQL) database that is refreshed a few times a day.
 
 ## Date table
 
